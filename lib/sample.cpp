@@ -272,6 +272,20 @@ constexpr int kChartMaxGen = 150;
 void CalculateD2Parallel(PopulationInfo* popInfo, SampleInfo* sampleInfo,
                  AppParams* params) {
 
+  // A new SNP subset replaces the previous LD spectrum. Empty bins are
+  // not written below, so clear them and invalidate derived structure data.
+  sampleInfo->binMax = 0;
+  sampleInfo->binExtra = 0;
+  sampleInfo->structuredMix = false;
+  sampleInfo->mixAnchorD2pob = 0.0;
+  sampleInfo->mixAnchorD2obs = 0.0;
+  std::fill_n(sampleInfo->nxc, MAXBINS, 0);
+  std::fill_n(sampleInfo->xc, MAXBINS, 0.0);
+  std::fill_n(sampleInfo->d2, MAXBINS, 0.0);
+  std::fill_n(sampleInfo->structScale, MAXBINS, 1.0);
+  std::fill_n(sampleInfo->structOffset, MAXBINS, 0.0);
+  std::fill_n(sampleInfo->mixBinD2pob, MAXBINS, 0.0);
+
   int* valid_idx = new int[popInfo->numLoci];
   int counter = 0;
   int i, j, k;
