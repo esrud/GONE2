@@ -235,6 +235,30 @@ it only adds the live terminal chart.
 observed vs. predicted LD per recombination bin, and `_STATS` holds the run
 summary.
 
+### Why did the structure search fail with -x?
+`_GONE2_mix_STATS` includes a **STRUCTURE LD DIAGNOSTICS** section for every
+round that reached the linked/unlinked LD calculation, including failed
+resampling rounds. It is also included in statistics printed with `-p`.
+It records the selected SNP count, sampled individuals, evaluated pair counts,
+observed linked/unlinked d², sampling-corrected unlinked d², and sample sizes
+after missing data. Linked pairs here are on the same chromosome and more
+than 5 cM apart; unlinked pairs are on different chromosomes.
+
+The `prerequisite` column reports the first failed check: no unlinked pairs,
+no linked pairs, non-finite LD, nonpositive sampling-corrected unlinked LD,
+or linked LD not greater than unlinked LD. `passed` means only that these
+checks passed, not that the subsequent structure fit converged. The existing
+run-level failure reason remains in `_STATS`. Runs rejected before this
+calculation have no diagnostic rows.
+
+Pair counts are not counts of independent observations. Pair mean sample
+sizes count individuals observed at both loci, averaged over evaluated pairs;
+the effective sample size is the pooled value used by the structure
+calculation. Phased diploid counts are expressed in individuals, not haplotype
+rows. Undefined values are printed as `NA`. These measurements help compare
+runs, but do not identify population structure, inversions, or insufficient
+sample size as the cause, and do not validate the inferred Ne history.
+
 ### When using -E the lines for max/min are not continuous
 This happens when either the max/min coincide with the average or they are
 too close to it. There are limitations in the resolution that we can

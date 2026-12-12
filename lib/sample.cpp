@@ -2,6 +2,7 @@
 #include "sample.hpp"
 #include "pool.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iomanip>
 #include <ios>
@@ -892,6 +893,7 @@ void CalculateD2ParallelFst(
   long int** tnxc = new long int*[numThreads];
   double** txc = new double*[numThreads];
 
+  std::vector<std::array<double, 2>> observedByBin(numThreads, {{0.0, 0.0}});
   double *texpNData = new double[numThreads]{};
   double *teffNData = new double[numThreads]{};
 
@@ -1008,6 +1010,7 @@ void CalculateD2ParallelFst(
         W2/=repes;
 
         threadEffNCounter += contaIndX;
+        observedByBin[tid][bin] += contaIndX;
         tnxc[tid][bin] += 1;
         txD2[tid][bin] += D2;
         txW[tid][bin] += W2;
@@ -1132,6 +1135,33 @@ void CalculateD2ParallelFst(
       d2=(d2s05 - 1/(numIndi-1));
       break;
   }
+
+  // Preserve the quantities that determine whether the two-bin search can
+  // start, including failed resampling rounds. This does not alter the fit.
+  MixLDDiagnostic diagnostic;
+  const double rowsPerIndividual = sampleInfo->haplotype == 2 ? 2.0 : 1.0;
+  diagnostic.selectedSnps = sampleInfo->numSegLoci;
+  diagnostic.sampledIndividuals = sampleInfo->sampleSizeIndi / rowsPerIndividual;
+  diagnostic.effectiveIndividuals = numIndi / rowsPerIndividual;
+  diagnostic.correctedUnlinkedD2 = d2;
+  diagnostic.observedD2[0] = d2s05;
+  diagnostic.observedD2[1] = d2slink;
+  for (int b = 0; b < 2; ++b) {
+    diagnostic.pairs[b] = nxc[b];
+    double observed = 0;
+    for (int t = 0; t < numThreads; ++t) observed += observedByBin[t][b];
+    diagnostic.pairMeanIndividuals[b] = nxc[b] > 0
+        ? observed / nxc[b] / rowsPerIndividual
+        : std::numeric_limits<double>::quiet_NaN();
+  }
+  if (nxc[0] == 0) diagnostic.prerequisite = "no_unlinked_pairs";
+  else if (nxc[1] == 0) diagnostic.prerequisite = "no_linked_pairs";
+  else if (!std::isfinite(d2s05) || !std::isfinite(d2slink) || !std::isfinite(d2))
+    diagnostic.prerequisite = "nonfinite_ld";
+  else if (d2 <= 0) diagnostic.prerequisite = "nonpositive_corrected_unlinked_ld";
+  else if (d2slink <= d2s05) diagnostic.prerequisite = "linked_ld_not_greater";
+  else diagnostic.prerequisite = "passed";
+  params->mixLDDiagnostics.push_back(diagnostic);
 
   if ((d2>0) && (d2slink>d2s05)){
     int ps=2;

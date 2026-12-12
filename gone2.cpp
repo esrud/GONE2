@@ -822,6 +822,7 @@ int main(int argc, char * argv[]) {
       salida << std::fixed << std::setprecision(8) << popInfo->m << "\n";
     }
   }
+  if (params.mixRun) WriteMixLDDiagnostics(salida, params.mixLDDiagnostics);
   params.progress.SetTaskProgress(2);
 #ifdef GONE_NCURSES_TUI
   if (!params.printToStdOut) {
