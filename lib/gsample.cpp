@@ -76,6 +76,12 @@ static int MergeSmallestBin(GsampleInfo* sampleInfo, int linesRead,
   sampleInfo->cVal[aIdx] = 1.0 / invMean;
   sampleInfo->d2cObs[aIdx] = (nA * d2A + nB * d2B) / totalN;
   sampleInfo->nBin[aIdx] = totalN;
+  // Retain the existing representative-c approximation: average the affine
+  // structure transform with the same pair weights as the observed LD.
+  sampleInfo->structScale[aIdx] =
+      (nA * sampleInfo->structScale[aIdx] + nB * sampleInfo->structScale[bIdx]) / totalN;
+  sampleInfo->structOffset[aIdx] =
+      (nA * sampleInfo->structOffset[aIdx] + nB * sampleInfo->structOffset[bIdx]) / totalN;
 
   --linesRead;
   for (int i = prevBin; i < linesRead; ++i) {
@@ -84,6 +90,8 @@ static int MergeSmallestBin(GsampleInfo* sampleInfo, int linesRead,
     sampleInfo->cVal[dst]   = sampleInfo->cVal[src];
     sampleInfo->d2cObs[dst] = sampleInfo->d2cObs[src];
     sampleInfo->nBin[dst]   = sampleInfo->nBin[src];
+    sampleInfo->structScale[dst]  = sampleInfo->structScale[src];
+    sampleInfo->structOffset[dst] = sampleInfo->structOffset[src];
   }
   return linesRead;
 }
