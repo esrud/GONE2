@@ -301,9 +301,6 @@ int ProcessFile(std::string fichero, double clow, double chigh,
       sampleInfo->sampleZ1 = (1.0 + n) / (n * nm);
       sampleInfo->sampleZ2 = 1.0 - 0.2 / nm;
       sampleInfo->sampleZ3 = 1.0 / nm;
-      sampleInfo->sampleZ4 = (sampleInfo->haplotype == 2)
-                                 ? (1.0 + sampleInfo->fVal) / nm
-                                 : 1.0 / nm;
       sampleInfo->sampleZ5 = (n + 1.0) / nm / n;
 
       ++nLinea;
@@ -371,6 +368,11 @@ int ProcessFile(std::string fichero, double clow, double chigh,
   } else {
     sampleInfo->fVal = 0;
   }
+
+  // Phased correction depends on fVal, which is only known after reading
+  // the sample inbreeding coefficient and converting it above.
+  sampleInfo->sampleZ4 = (sampleInfo->haplotype == 2 ? 1.0 + sampleInfo->fVal : 1.0)
+                        / (sampleInfo->sampleSize - 1.0);
 
   SortSampleBycVal(sampleInfo, nLinea);
   nLinea = CompressSample(sampleInfo, nLinea);
