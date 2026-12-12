@@ -73,6 +73,9 @@ bool CalculateHeterozigosity(PopulationInfo* popInfo, SampleInfo* sampleInfo);
 
 void CalculateD2Parallel(PopulationInfo* popInfo, SampleInfo* sampleInfo,
                  AppParams* params);
+// Normalize the MAXDIST linked-pair counts and return the last occupied
+// histogram index, or -1 if no linked pairs are present.
+int NormalizeMapDistances(double* mapdist);
 void CalculateD2ParallelFst(
   PopulationInfoMix* popInfoMix,
   PopulationInfo* popInfo, SampleInfo* sampleInfo,

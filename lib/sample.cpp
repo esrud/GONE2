@@ -785,6 +785,21 @@ void CalculateD2Parallel(PopulationInfo* popInfo, SampleInfo* sampleInfo,
   delete[] valid_idx;
 }
 
+int NormalizeMapDistances(double* mapdist) {
+  double total = 0.0;
+  int last = -1;
+  for (int j = 0; j < MAXDIST; ++j) {
+    if (mapdist[j] > 0.0) {
+      total += mapdist[j];
+      last = j;
+    }
+  }
+  if (total > 0.0) {
+    for (int j = 0; j <= last; ++j) mapdist[j] /= total;
+  }
+  return last;
+}
+
 // -x (mix) mode: compute inter- and intra-chromosome d², then run the
 // Stage A/B structured search for (Fst, number of subpopulations s,
 // migration m) and the per-bin reconstructed within-population δ²pob.
@@ -1074,23 +1089,8 @@ void CalculateD2ParallelFst(
     }
   }
 
-  double contadist=0;
-  double maxdistance=0;
-  int maxdistanceindx=0;
-  for (j = 0; j < MAXDIST; ++j){
-    if (mapdist[j]>0){
-      contadist+=mapdist[j];
-      if(mapdist[j]>maxdistance){
-        maxdistance=float(j)/10000;
-        maxdistanceindx=j;
-      }
-    }
-  }
-  if (contadist > 0) {
-    for (j = 0; j <=maxdistanceindx; ++j){
-        mapdist[j]/=contadist;
-    }
-  }
+  const int maxdistanceindx = NormalizeMapDistances(mapdist);
+  const double maxdistance = maxdistanceindx / 10000.0;
 
   if (popInfo->haplotype==0){
     popInfo->f =
@@ -1596,6 +1596,8 @@ void Mix05ylink(int* ps,double* kk2,double* kk4,double* d2slink, double* d2s05,d
   increL=0.0001;
   distmin=0.05+increL/2;
   minj=int(distmin/increL);
+  const int maxj = std::min(MAXDIST - 1,
+      static_cast<int>(std::lround(maxdistance / increL)));
 
   minlog=0;
   maxlog=6;
@@ -1613,11 +1615,12 @@ void Mix05ylink(int* ps,double* kk2,double* kk4,double* d2slink, double* d2s05,d
           m12=(1-ms)*(1-ms);
           if ((*m>0) && (*m<0.5)){
               sumad2spred = 0;
-              distancia = distmin;
               sumafrec = 0;
-              j = minj;
-              while (distancia < maxdistance)
+              for (j = minj; j <= maxj; ++j)
               {
+                  // Histogram index j represents [j, j+1) * increL.
+                  // Keep midpoint quadrature, including the terminal class.
+                  distancia = (j + 0.5) * increL;
                   c = (1 - exp(-2 * distancia)) / 2;
                   c2 = c * c;
                   c12 = (1 - c) * (1 - c);
@@ -1633,9 +1636,7 @@ void Mix05ylink(int* ps,double* kk2,double* kk4,double* d2slink, double* d2s05,d
                   *d2spred1=(d2ppred1)*samplex+sampley * fp12;
 
                   sumad2spred += (*(mapdist+j)) * (*d2spred1);
-                  distancia += increL;
                   sumafrec += (*(mapdist+j));
-                  ++j;
               }
               if (sumafrec > 0)
               {
