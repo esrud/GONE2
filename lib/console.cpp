@@ -229,9 +229,8 @@ void HandleInput(int argc, char * argv[], AppParams* params) {
     std::cerr << "Invalid file name extension. Must be .vcf, .ped or .tped. " << std::endl;
     exit(EXIT_FAILURE);
   }
-  if (params->haplotype == 2) {
-    params->numSample*=2;
-  }
+  // Keep -i in individuals; sample preparation converts phased diploids
+  // to haplotypes once, after the input has been read.
 
   if (params->haplotype == 3){
       params->hayrecentbins=false;
