@@ -299,6 +299,7 @@ void SetDefaultParameters(AppParams* params) {
   params->mixStructureEstimated = false;
   params->mixFatal = false;
   params->mixFailReason.clear();
+  params->mixLDDiagnostics.clear();
   params->analysisFailReason.clear();
 }
 

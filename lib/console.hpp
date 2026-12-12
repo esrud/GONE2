@@ -9,6 +9,7 @@
 
 #include "constants.hpp"
 #include "progress.hpp"
+#include "mix_diagnostics.hpp"
 
 typedef struct {
     int haplotype;
@@ -45,6 +46,7 @@ typedef struct {
     bool mixStructureEstimated;
     bool mixFatal;
     std::string mixFailReason;
+    std::vector<MixLDDiagnostic> mixLDDiagnostics;
     std::string analysisFailReason;
     std::vector<double> chartNTMix;
     ProgressStatus progress;
