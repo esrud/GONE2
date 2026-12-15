@@ -219,7 +219,7 @@ void gone(AppParams *params, std::string fichero, int argc, char *argv[],
       const int tid = omp_get_thread_num();
       Pool *privpool = new Pool();
 
-      for (int _i = tid; _i < GONE_ROUNDS; _i += numThreads) {
+      for (int _i = tid; _i < GONE_ROUNDS; _i += omp_get_num_threads()) {
         xprng.setSeed(params->semilla + _i);
         *privpool = emptyPool;
         SetInitialPoolParameters(privpool, sampleInfo->cValMin);
