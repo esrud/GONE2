@@ -1366,7 +1366,7 @@ void CalculateD2ParallelFst(
         double zDw2preconstruida = (d2sample - sampley*fp12)/samplex-4*(zDb2p+zDbDwp);
         double zDw2reconstruida = (zDw2preconstruida - (kk4)*(zDb2)*(1-(m))*(1-(m))*(m)*(m) - 2*(kk2)*(zDbDw)*(1-(m))*(m)*(1-c)) /c12;
         double d2pob=zDw2reconstruida / (1-2*Fst*(1-Fst)-(zDb2));
-        Ne=(1+c2-2.2*d2pob*c12)/(2*d2pob*(1-c12));
+        Ne=(1+c2-2.2*d2pob*c12)/(2*ps*d2pob*(1-c12));
         if (nBin >= 0) sampleInfo->mixBinD2pob[nBin] = d2pob;
         else         { sampleInfo->mixAnchorD2pob   = d2pob;
                        sampleInfo->mixAnchorD2obs   = d2sample; }
