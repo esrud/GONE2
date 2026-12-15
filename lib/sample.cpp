@@ -1374,11 +1374,11 @@ void CalculateD2ParallelFst(
           const int genIdx =
               static_cast<int>(std::round(generacion)) - 1;
           if (genIdx >= 0 && genIdx < kChartMaxGen) {
-            chartNT[genIdx] = Ne;
+            chartNT[genIdx] = ps*Ne;
           }
           MixPoint mp;
           mp.gen       = static_cast<int>(std::round(generacion));
-          mp.NT        = Ne;
+          mp.NT        = ps*Ne;
           mixSamplePoints.push_back(mp);
         }
 
