@@ -1366,7 +1366,7 @@ void CalculateD2ParallelFst(
         double zDw2preconstruida = (d2sample - sampley*fp12)/samplex-4*(zDb2p+zDbDwp);
         double zDw2reconstruida = (zDw2preconstruida - (kk4)*(zDb2)*(1-(m))*(1-(m))*(m)*(m) - 2*(kk2)*(zDbDw)*(1-(m))*(m)*(1-c)) /c12;
         double d2pob=zDw2reconstruida / (1-2*Fst*(1-Fst)-(zDb2));
-        Ne=(1+c2-2.2*d2pob*c12)/(2*d2pob*(1-c12));
+        Ne=(1+c2-2.2*d2pob*c12)/(2*ps*d2pob*(1-c12));
         if (nBin >= 0) sampleInfo->mixBinD2pob[nBin] = d2pob;
         else         { sampleInfo->mixAnchorD2pob   = d2pob;
                        sampleInfo->mixAnchorD2obs   = d2sample; }
@@ -1374,11 +1374,11 @@ void CalculateD2ParallelFst(
           const int genIdx =
               static_cast<int>(std::round(generacion)) - 1;
           if (genIdx >= 0 && genIdx < kChartMaxGen) {
-            chartNT[genIdx] = Ne;
+            chartNT[genIdx] = ps*Ne;
           }
           MixPoint mp;
           mp.gen       = static_cast<int>(std::round(generacion));
-          mp.NT        = Ne;
+          mp.NT        = ps*Ne;
           mixSamplePoints.push_back(mp);
         }
 
@@ -1624,7 +1624,7 @@ void Mix05ylink(int* ps,double* kk2,double* kk4,double* d2slink, double* d2s05,d
 
                   *Db2=Fst*Fst/((*ps)-1);
                   *Dw2=(1-2*Fst*(1-Fst)-(*Db2))*(1+c2)/(2*(*ps)*(*Ne)*(1-c12)+2.2*c12);
-                  *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*ps)*(*Ne)))/(1-m12*(1-c)*(1-1/(*ps)/(*Ne)));
+                  *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*ps)*(*Ne)))/(1-m12*(1-c)*(1-1.0/(*ps)/(*Ne)));
 
                   Dw2p = (*Dw2)*c12 + (*kk4)*(*Db2)*(1-(*m))*(1-(*m))*(*m)*(*m) + 2*(*kk2)*(*DbDw)*(1-(*m))*(*m)*(1-c);
                   DbDwp = (*DbDw)*m12*(1-c) + (*kk2)*(*Db2)*m12*(1-(*m))* (*m);
@@ -1652,7 +1652,7 @@ void Mix05ylink(int* ps,double* kk2,double* kk4,double* d2slink, double* d2s05,d
 
               *Db2=Fst*Fst/((*ps)-1);
               *Dw2=(1-2*Fst*(1-Fst)-(*Db2))*(1+c2)/(2*(*ps)*(*Ne)*(1-c12)+2.2*c12);
-              *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*((*m))+(*Dw2)/(2*(*ps)*(*Ne)))/(1-m12*(1-c)*(1-1/(*ps)/(*Ne)));
+              *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*((*m))+(*Dw2)/(2*(*ps)*(*Ne)))/(1-m12*(1-c)*(1-1.0/(*ps)/(*Ne)));
 
               Dw2p = (*Dw2)*c12 + (*kk4)*(*Db2)*(1-(*m))*(1-(*m))*(*m)*(*m) + 2*(*kk2)*(*DbDw)*(1-(*m))*(*m)*(1-c);
               DbDwp = (*DbDw)*m12*(1-c) + (*kk2)*(*Db2)*m12*(1-(*m))* (*m);
@@ -1708,7 +1708,7 @@ void CalculaOtros(double* mind2dif,double* m, double Fst,double Ne, int* nsubs,
 
       *Db2=Fst*Fst/(*nsubs-1);
       *Dw2=(1-2*Fst*(1-Fst)-(*Db2))*(1+c2)/(2*(*nsubs)*Ne*(1-c12)+2.2*c12);
-      *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*nsubs)*Ne))/(1-m12*(1-c)*(1-1/(*nsubs)/Ne));
+      *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*nsubs)*Ne))/(1-m12*(1-c)*(1-1.0/(*nsubs)/Ne));
 
       Dw2p = (*Dw2)*c12 + (*kk4)*(*Db2)*(1-(*m))*(1-(*m))*(*m)*(*m) + 2*(*kk2)*(*DbDw)*(1-(*m))*(*m)*(1-c);
       DbDwp = (*DbDw)*m12*(1-c) + (*kk2)*(*Db2)*m12*(1-(*m))* (*m);
@@ -1766,7 +1766,7 @@ double FixMixEcuacion05link(int* ps,double* kk2,double* kk4,double effeneind, do
 
                 *Db2=Fst*Fst/((*ps)-1);
                 *Dw2=(1-2*Fst*(1-Fst)-(*Db2))*(1+c2)/(2*(*ps)*Ne*(1-c12)+2.2*c12);
-                *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*ps)*Ne))/(1-m12*(1-c)*(1-1/(*ps)/Ne));
+                *DbDw=((*kk2)*(*Db2)*m12*(1-(*m))*(*m)+(*Dw2)/(2*(*ps)*Ne))/(1-m12*(1-c)*(1-1.0/(*ps)/Ne));
 
                 Dw2p = (*Dw2)*c12 + (*kk4)*(*Db2)*(1-(*m))*(1-(*m))*(*m)*(*m) + 2*(*kk2)*(*DbDw)*(1-(*m))*(*m)*(1-c);
                 DbDwp = (*DbDw)*m12*(1-c) + (*kk2)*(*Db2)*m12*(1-(*m))* (*m);
